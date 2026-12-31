@@ -3,7 +3,7 @@ Run: python3 prepare.py picture.png     -> jester-<theme>-colour.png, jester-<th
 import sys,os,numpy as np
 from PIL import Image
 from scipy import ndimage as N
-THEMES=dict(pink=dict(main='E8418F',light='F9BBD6',dark='1A1416',paper='FFFFFF'),beige=dict(main='8F6D36',light='D2BC93',dark='1A1410',paper='FFFBEE'))
+THEMES=dict(pink=dict(main='E8418F',light='F9BBD6',dark='1A1416',paper='FFFFFF'),beige=dict(main='8F6D36',light='D2BC93',dark='1A1410',paper='FFFFFF'))
 rgb=lambda h:np.array([int(h[i:i+2],16) for i in (0,2,4)],float)
 K=6;OUT=4      # work at 6x, save at 4x
 im=Image.open(sys.argv[1]).convert('RGBA');bg=Image.new('RGBA',im.size,'white');im=Image.alpha_composite(bg,im).convert('L').crop((112,162,368,706))
@@ -21,4 +21,6 @@ for n,t in THEMES.items():
     d,w,M,L=(rgb(t[k]) for k in ('dark','paper','main','light'))
     grey=ramp(s,[(0,d),(255,w)]);col=ramp(s,[(0,d),(28,d),(118,M),(205,L),(255,w)])
     for k,g in (('colour',grey*(1-C)+col*C),('black',grey)):
-        Image.fromarray(np.clip(g+.5,0,255).astype('uint8')).resize((im.width*OUT,im.height*OUT),Image.LANCZOS).save(f'{here}/jester-{n}-{k}.png',optimize=True)
+        o=np.asarray(Image.fromarray(np.clip(g+.5,0,255).astype('uint8')).resize((im.width*OUT,im.height*OUT),Image.LANCZOS)).copy()
+        o[o.min(2)>=240]=w          # no faint specks: almost-white becomes pure paper
+        Image.fromarray(o).save(f'{here}/jester-{n}-{k}.png',optimize=True)

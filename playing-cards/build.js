@@ -11,7 +11,7 @@ const fs = require('fs'), path = require('path');
 // paper = card background
 const THEMES = {
   pink:  { main: '#E8418F', light: '#F9BBD6', greyMain: '#5A5A5A', greyLight: '#CFCFCF', dark: '#1A1416', paper: '#FFFFFF' },
-  beige: { main: '#8F6D36', light: '#D2BC93', greyMain: '#5A5753', greyLight: '#CFCBC1', dark: '#1A1410', paper: '#FFFBEE' },
+  beige: { main: '#8F6D36', light: '#D2BC93', greyMain: '#5A5753', greyLight: '#CFCBC1', dark: '#1A1410', paper: '#FFFFFF' },
   // Dark deck: black cards, cream hearts and diamonds, red spades and clubs, red courts.
   // cream = hearts, diamonds, faces | red = spades, clubs, clothes | deep, mid = darker reds | paper = card colour
   noir:  { darkDeck: true, cream: '#E6D6B0', red: '#C22B20', deep: '#6E150F', mid: '#8E1D14', panel: '#0F0C0B', dark: '#0F0C0B', paper: '#0F0C0B' },
@@ -101,9 +101,10 @@ function wrap(credit, inner, paper) {
 }
 // The jester picture is somebody else's drawing, so it is never stored in git. If the coloured versions are here
 // (made by source/jester/prepare.py), pink and beige use them and are written to output/private/ instead of output/.
+// NO_JESTER=1 node build.js pink beige   builds the public versions with the original jokers.
 for (const [name, t] of Object.entries(THEMES)) {
   const f = k => path.join(__dirname, `source/jester/jester-${name}-${k}.png`);
-  if (fs.existsSync(f('colour')) && fs.existsSync(f('black'))) t.jester = Object.fromEntries(['colour', 'black'].map(k => {
+  if (!process.env.NO_JESTER && fs.existsSync(f('colour')) && fs.existsSync(f('black'))) t.jester = Object.fromEntries(['colour', 'black'].map(k => {
     const b = fs.readFileSync(f(k)); return [k, ['data:image/png;base64,' + b.toString('base64'), b.readUInt32BE(16), b.readUInt32BE(20)]];
   }));
 }

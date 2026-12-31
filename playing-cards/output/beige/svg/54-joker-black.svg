@@ -1,5 +1,5 @@
 <!-- Jester: SVG-cards, (C) 2005 David Bellot, (C) 2016-17 Huub de Beer, LGPL-2.1. Modified: extracted, recoloured, new lettering. -->
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="69.85mm" height="95.25mm" viewBox="0 0 247.5 337.5"><rect x="-247.5" y="-337.5" width="742.5" height="1012.5" fill="#FFFBEE"/><g transform="translate(123.75 168.75) scale(0.95) translate(-112.5 -157)" fill="#1A1410">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="69.85mm" height="95.25mm" viewBox="0 0 247.5 337.5"><rect x="-247.5" y="-337.5" width="742.5" height="1012.5" fill="#FFFFFF"/><g transform="translate(123.75 168.75) scale(0.95) translate(-112.5 -157)" fill="#1A1410">
 <defs><g id="joker_full">
         <use xlink:href="#joker" transform="matrix(0.203,0,0,0.203,441.265,911.431)" x="0" y="0" width="100%" height="100%" />
         <use xlink:href="#heart" transform="matrix(0.91,0.415,0.415,-0.91,45.691,911.1)" x="0" y="0" width="100%" height="100%" />
