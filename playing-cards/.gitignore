@@ -2,3 +2,5 @@ output/*/png/
 *.zip
 output/private/
 source/jester/*.png
+source/jester/*.jpg
+source/jester/*.jpeg
