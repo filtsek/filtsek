@@ -1,7 +1,8 @@
 # Playing cards in one theme colour
 
 A full 54-card deck (52 + 2 jokers) where hearts and diamonds, including their
-face cards, use the theme colour. Spades and clubs are black and grey. Two themes so far: `pink` and `beige`. No back design yet.
+face cards, use the theme colour. Spades and clubs are black and grey. Two themes so far: `pink` and `beige`.
+Six original back designs to choose from are in `backs/` (scripts in `backs/source/`, Python with numpy and shapely).
 
 - `output/<theme>/<theme>-overview.png` – all cards at a glance
 - `output/<theme>/<theme>-deck.pdf` – print file, one card per page
