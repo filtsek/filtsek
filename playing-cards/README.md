@@ -2,6 +2,11 @@
 
 A full 54-card deck (52 + 2 jokers) where hearts and diamonds, including their
 face cards, use the theme colour. Spades and clubs are black and grey. Two themes so far: `pink` and `beige`.
+
+The third theme, `noir`, is a dark deck: black cards, cream hearts and diamonds, red spades and clubs,
+red jacks, queens and kings, four lily aces and a matching lily back (`output/noir/noir-back.pdf`).
+Preview: `noir-preview.png`. The scripts that drew the lily art are in `source/noir/`.
+
 Six original back designs to choose from are in `backs/` (scripts in `backs/source/`, Python with numpy and shapely).
 Eight antique-style backs (lattices, borders, medallions) are in `backs/vintage/`.
 
@@ -24,4 +29,5 @@ Edit `THEMES` at the top of `build.js`, then run `node build.js` (needs Node and
 - Joker: [SVG-cards](https://github.com/htdebeer/SVG-cards) by David Bellot and Huub de Beer. LGPL-2.1.
 
 Changes made: recoloured, resized with bleed, symbol positions straightened, new joker lettering.
+In `noir` also: figures separated from their background, new aces. The lily art is an original drawing.
 Licence texts are in `source/`.

@@ -1,0 +1,33 @@
+<!-- Card art: Chris Aguilar / Twist Digital (ace of spades: Byron Knoll), LGPL-3.0. Modified: recoloured, resized, bleed added. -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="69.85mm" height="95.25mm" viewBox="0 0 247.5 337.5"><rect x="-247.5" y="-337.5" width="742.5" height="1012.5" fill="#0F0C0B"/><g transform="translate(123.75 168.75) scale(0.95) translate(-112.5 -157)" fill="#E6D6B0">
+
+    <defs>
+        
+
+        <polygon id="suit" points="28.5,0 48.612,29 28.5,58 8.388,29"/>
+        <path id="numeral" d="M10.34,31.817v-2.812h2.585v-4.635H0v-3.271L13.986,0l2.285,0.008v21.09h3.953v3.271h-3.953l-0.076,4.637h2.167v2.812H10.34L10.34,31.817zM12.925,7.72L4.046,21.097h8.879V7.72z"/>
+    </defs>
+
+    
+
+    <!-- Little Card -->
+    
+
+    <!-- Big Card -->
+    <g class="maxi-card">
+
+        <!-- Top Numeral and Suit -->
+        <use xlink:href="#numeral" transform="matrix(1,0,0,1,7,12)"/>
+        <use xlink:href="#suit" transform="matrix(0.4,0,0,0.4,6,51)"/>
+
+        <!-- Bottom Numeral and Suit -->
+        <use xlink:href="#numeral" transform="matrix(-1,0,0,-1,218,302)"/>
+        <use xlink:href="#suit" transform="matrix(-0.4,0,0,-0.4,219,263)"/>
+
+        <!-- Card Face -->
+        <use xlink:href="#suit" transform="matrix(1,0,0,1,34,28)"/><!-- top left -->
+        <use xlink:href="#suit" transform="matrix(1,0,0,1,134,28)"/><!-- top right -->
+        <use xlink:href="#suit" transform="matrix(-1,0,0,-1,91,286)"/><!-- bottom left -->
+        <use xlink:href="#suit" transform="matrix(-1,0,0,-1,191,286)"/><!-- bottom right -->
+    </g>
+</g></svg>
