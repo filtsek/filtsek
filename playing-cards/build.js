@@ -95,7 +95,7 @@ function wrap(credit, inner, paper) {
 }
 const uri = s => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base64');
 
-module.exports = { card, back, CARDS, THEMES };
+module.exports = { card, back, art, FIGURES, CARDS, THEMES };
 if (require.main === module) (async () => {
   const { chromium } = require('playwright');
   const browser = await chromium.launch();
