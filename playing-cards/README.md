@@ -56,3 +56,9 @@ The owner's pink and beige decks can use a jester picture as the joker. That pic
 stored in this repository. To rebuild them: `python3 source/jester/prepare.py picture.png` (needs numpy, scipy, pillow), then
 `node build.js pink beige`. The result goes to `output/private/`, which git ignores. Without the picture the decks use
 their original jokers.
+
+## King test card
+
+`source/king/` holds an original king in a bold-outline, dot-shaded style for the pink and beige decks (a test, not in the decks yet).
+Build it from any empty folder: run `python3 king.py`, `node shot.js`, `python3 ink.py`, then `node cards.js` from `source/king/`
+(needs numpy, scipy, pillow). The finished cards land in that folder.
