@@ -62,3 +62,9 @@ their original jokers.
 `source/king/` holds an original king in a bold-outline, dot-shaded style for the pink and beige decks (a test, not in the decks yet).
 Build it from any empty folder: run `python3 king.py`, `node shot.js`, `python3 ink.py`, then `node cards.js` from `source/king/`
 (needs numpy, scipy, pillow). The finished cards land in that folder.
+
+## Deck editor
+
+`node source/editor/build-editor.js` writes `output/private/deck-editor.html`, one page that works offline: pick colours and a back,
+see all cards, download print-ready PNGs (MakePlayingCards size or poker size with bleed). Without `source/jester/jester-map.png`,
+which is private, it uses the original jokers.

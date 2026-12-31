@@ -24,6 +24,8 @@ rim=np.clip(up(N.gaussian_filter(N.binary_dilation(out,iterations=2).astype(floa
 C=((1-rim)*ss(up(N.median_filter(a,5)),26,62)*(1-ss(up(N.median_filter(b,5)),219,232)))[...,None]
 def ramp(x,st): return np.stack([np.interp(x,[p for p,_ in st],[c[i] for _,c in st]) for i in range(3)],-1)
 here=os.path.dirname(os.path.abspath(__file__))
+# tone, colour mask and outside mask in one picture, for the deck editor
+Image.fromarray(np.clip(np.stack([s,C[...,0]*255,np.clip(up(N.gaussian_filter(out.astype(float),.7)),0,1)*255],-1)+.5,0,255).astype('uint8')).resize((w*OUT,h*OUT),Image.LANCZOS).save(f'{here}/jester-map.png',optimize=True)
 for n,t in THEMES.items():
     d,W,M,L=(rgb(t[k]) for k in ('dark','paper','main','light'))
     grey=ramp(s,[(0,d),(255,W)]);col=ramp(s,[(0,d),(30,d),(84,M),(180,(M+2*L)/3),(232,L*.75+W*.25),(255,W)])

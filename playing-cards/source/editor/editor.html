@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My card deck</title>
+<style>
+:root{--bg:#ece7de;--panel:#fbf9f5;--ink:#2a221d;--soft:#75695e;--line:#d9d1c4;--go:#a3241b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:grid;grid-template-columns:320px 1fr;min-height:100vh}
+aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 20px 40px;position:sticky;top:0;height:100vh;overflow:auto}
+h1{font-size:21px;margin:0 0 2px}p{margin:0 0 14px;color:var(--soft);font-size:13.5px}h2{font-size:14px;margin:22px 0 8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0}.row input[type=color]{width:46px;height:28px;border:1px solid var(--line);border-radius:6px;padding:2px;background:#fff;cursor:pointer}
+.row input[type=range]{width:130px;accent-color:var(--go)}.set{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;color:inherit;background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 11px;cursor:pointer}button:hover{border-color:var(--soft)}button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.go{background:var(--go);border-color:var(--go);color:#fff;width:100%;padding:11px;font-weight:600;margin-top:8px}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #d99a4e;outline-offset:2px}
+select{width:100%}main{padding:26px;min-width:0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px}
+figure{margin:0;cursor:pointer;border:0;background:none;padding:0;text-align:left;border-radius:9px}figure canvas{width:100%;display:block;border-radius:5%/3.6%;box-shadow:0 2px 7px #0003}figcaption{font-size:12.5px;color:var(--soft);padding-top:6px}
+dialog{border:0;border-radius:16px;padding:22px;background:var(--panel);color:var(--ink);max-width:92vw}dialog::backdrop{background:#1c1612b8}dialog canvas{height:min(68vh,760px);display:block;border-radius:5%/3.6%;box-shadow:0 3px 14px #0004;margin:0 auto 16px}dialog .set{justify-content:center}
+#say{min-height:20px;margin-top:10px}@media(max-width:760px){body{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:11px}}
+</style></head><body>
+<aside><h1>My card deck</h1><p>Change a colour and every card updates. Click a card to see it big.</p>
+<h2 style="margin-top:0">Start from a look</h2><div class="set" id="looks"></div>
+<h2>Back</h2><div class="set" id="backs"></div><div id="backopts"></div>
+<div id="colours"></div>
+<h2>Download</h2><select id="size" aria-label="Image size"><option value="mpc">MakePlayingCards size (1632 × 2220)</option><option value="mm">Poker card + 3 mm bleed (1650 × 2250)</option></select>
+<button class="go" id="all">Download all cards (.zip)</button><p id="say" role="status"></p>
+<div class="set"><button id="save">Save my colours</button><button id="load">Load colours</button><input type="file" id="file" accept=".json" hidden></div></aside>
+<main><div class="grid" id="grid"></div></main>
+<dialog id="big"><canvas></canvas><div class="set"><button id="prev">Previous</button><button id="one">Download this card</button><button id="next">Next</button><button id="shut">Close</button></div></dialog>
+<script>const DATA=/*DATA*/null;</script>
+<script>
+'use strict';
+const FIELDS=[['Card',[['paper','Background'],['skin','Faces and light parts'],['dark','Outlines']]],['Hearts and diamonds',[['red','Symbols and numbers'],['r1','Clothes, main'],['r2','Clothes, light'],['r3','Clothes, dark']]],['Spades and clubs',[['black','Symbols and numbers'],['b1','Clothes, main'],['b2','Clothes, light'],['b3','Clothes, dark']]]];
+const base={paper:'#F5EAD3',skin:'#FEF9EC',dark:'#1C120D',red:'#C22B20',r1:'#C22B20',r2:'#DDB06C',r3:'#5E1F17',black:'#1C120D',b1:'#8F6338',b2:'#DFC493',b3:'#402A1B',back:'#15110E',fade:0,gap:0,label:false};
+const LOOKS={'Red & beige':{},'Caramel':{red:'#9A6431',r1:'#9F6833',r2:'#DFBE89',r3:'#5C3A21',b1:'#84745F',b2:'#D3C4A8',b3:'#40342A',back:'#3A2415'},'Olive':{dark:'#26261A',red:'#B8663A',r1:'#BC6B3D',r2:'#E5C892',r3:'#5F6843',black:'#26261A',b1:'#737B51',b2:'#D8CBA2',b3:'#3C402A',back:'#3C402A'},'Ink blue':{dark:'#17212B',red:'#B1782C',r1:'#BC8536',r2:'#E9D19F',r3:'#30475B',black:'#17212B',b1:'#64818F',b2:'#DDCEAB',b3:'#273A4C',back:'#22364A'}};
+const BACKS=[['Black diamonds','#15110E'],['Brown diamonds','#3A2415']];
+let T={...base};try{Object.assign(T,JSON.parse(localStorage.getItem('deck')||'{}'))}catch(e){}
+const W=69.85,H=95.25,B=3.175,U=.95*63.5/225,DPMM=600/25.4,$=s=>document.querySelector(s);
+const XN='xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"',rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const isBlack=s=>/^\w+[sc]$|black$/.test(s);
+// ---------- one card as SVG ----------
+function svg(c){const s=c.src,bl=isBlack(s),pip=bl?T.black:T.red,k=bl?'b':'r';let x;
+ if(s.startsWith('joker'))x=DATA.jester?`<g fill="${pip}">${DATA.word}<use xlink:href="#word" transform="rotate(180 112.5 157)"/></g>`:paint(DATA.art[s],{'#d40000':T[k+'1'],'#e2cf00':T[k+'2'],'#131f67':T[k+'3'],'#000000':T.dark,'#fefefe':T.skin},T.dark);
+ else{const f=DATA.figures[s],a=DATA.art[s];
+  if(!f)x=paint(a,{'#d40000':pip,'#e2cf00':pip,'#131f67':pip,'#000000':pip,'#fefefe':T.paper},pip);
+  else{const box=`x="${112.5-f.hw+1}" y="${157-f.hh+1}" width="${2*f.hw-2}" height="${2*f.hh-2}"`,defs=a.s.match(/<defs>[\s\S]*?<\/defs>/)[0],pips=a.s.match(/<use [^>]*\/>/g).join('');
+   x=`${defs}<rect ${box} fill="${T.skin}"/><path d="${f.bg}" fill="${T.paper}"/>${paint({root:a.root,s:a.s.replace(defs,'').replace(/<use [^>]*\/>/g,'')},{'#d40000':T[k+'1'],'#e2cf00':T[k+'2'],'#131f67':T[k+'3'],'#000000':T.dark,'#fefefe':T.skin},T.dark)}<g fill="${pip}">${pips}</g>`}}
+ return x}
+const paint=(a,m,d)=>`<g fill="${m[a.root.toLowerCase()]||d}">${a.s.replace(/#[0-9a-f]{6}\b/gi,h=>m[h.toLowerCase()]||h)}</g>`;
+// ---------- jester: stored as grey tone, colour mask, outside mask ----------
+let JM=null;async function jester(k){if(!DATA.jester)return null;if(!JM){const i=await img(DATA.jester),c=cv(i.width,i.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);JM=g.getImageData(0,0,i.width,i.height)}
+ const P=T[k+'1'],L=rgb(T[k+'2']),D=rgb(T.dark),S=rgb(T.skin),R=rgb(T.paper),M=rgb(P),Z=rgb(T[k+'3']),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),st=[[0,D],[28,D],[66,Z],[112,M],[180,mix(M,L,2/3)],[222,mix(L,S,.2)],[255,S]],lut=[];
+ for(let v=0,j=0;v<256;v++){while(v>st[j+1][0])j++;lut.push(mix(st[j][1],st[j+1][1],(v-st[j][0])/(st[j+1][0]-st[j][0])))}
+ const o=new ImageData(JM.width,JM.height),a=JM.data,q=o.data;for(let i=0;i<a.length;i+=4){const v=a[i],c=a[i+1]/255,u=a[i+2]/255,l=lut[v];for(let j=0;j<3;j++){const g=D[j]+(S[j]-D[j])*v/255,w=g*(1-c)+l[j]*c;q[i+j]=w*(1-u)+w*R[j]/S[j]*u}q[i+3]=255}
+ const c=cv(JM.width,JM.height);c.getContext('2d').putImageData(o,0,0);return c}
+// ---------- the faded diamond back ----------
+function back(g,w,h,s){const a=2.29,b=2.98,k=.725-T.gap*.12,I=rgb(T.back),R=rgb(T.paper),n=cv(w,h),d=n.getContext('2d',{willReadFrequently:true});d.fillStyle='#000';d.beginPath();
+ for(let i=-17;i<18;i++)for(let j=-19;j<20;j++)if(!((i+j)%2)){const x=w/2+i*a*s,y=h/2+j*b*s,p=a*k*s,q=b*k*s;d.moveTo(x,y-q);d.lineTo(x+p,y);d.lineTo(x,y+q);d.lineTo(x-p,y);d.closePath()}d.fill();
+ const m=d.getImageData(0,0,w,h),e=m.data,r=5,sg=1.45*(1+T.fade*.9),ins=5.95+T.fade*1.6,X=W/2-B-ins-r,Y=H/2-B-ins-r,cdf=z=>1/(1+Math.exp(-1.702*z));
+ for(let y=0,i=0;y<h;y++){const v=Math.abs(y+.5-h/2)/s-Y;for(let x=0;x<w;x++,i+=4){let A=e[i+3];if(A){const u=Math.abs(x+.5-w/2)/s-X,q=Math.hypot(Math.max(u,0),Math.max(v,0))+Math.min(Math.max(u,v),0)-r;let f=cdf(-q/sg);f=f<.012?0:f;A=A/255*f}for(let j=0;j<3;j++)e[i+j]=R[j]+(I[j]-R[j])*A;e[i+3]=255}}
+ g.putImageData(m,0,0);
+ if(T.label)for(const t of[0,Math.PI]){g.save();g.translate(w/2,h/2);g.rotate(t);g.scale(s,s);const y=-H/2+B+9.6,p=(q,z,c,o)=>{g.fillStyle=c;g.beginPath();g.moveTo(-q/2,-H);g.lineTo(q/2,-H);g.arcTo(q/2,z,q/2-o,z,o);g.arcTo(-q/2,z,-q/2,z-o,o);g.closePath();g.fill()};p(22.9,y+1.2,T.paper,2.6);p(20.5,y,T.back,1.7);g.translate(0,y-5.3);g.strokeStyle=T.paper;g.lineWidth=.38;g.stroke(new Path2D('M0-3.3C1.3-1.7 3.9-.6 3.9 1.3C3.9 3 1.7 3.3 .7 2C.8 3 1.1 3.7 1.7 4.2H-1.7C-1.1 3.7-.8 3-.7 2C-1.7 3.3-3.9 3-3.9 1.3C-3.9-.6-1.3-1.7 0-3.3Z'));g.restore()}}
+// ---------- drawing ----------
+const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},img=u=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const SIZE={mpc:[1632,2220],mm:[1650,2250],cut:[1488,2076]};
+async function render(c,size,scale=1){const[fw,fh]=size=='cut'?[1500,2100]:SIZE[size],w=Math.round(fw*scale),h=Math.round(fh*scale),s=DPMM*scale,o=cv(w,h),g=o.getContext('2d');g.fillStyle=T.paper;g.fillRect(0,0,w,h);
+ if(c.src=='back'){back(g,w,h,s);return o}const x=(112.5*U*s-w/2)/(U*s),y=(157*U*s-h/2)/(U*s);
+ if(c.src.startsWith('joker')&&DATA.jester){const j=await jester(isBlack(c.src)?'b':'r'),jh=252*U*s,jw=jh*j.width/j.height;g.imageSmoothingQuality='high';g.drawImage(j,w/2-jw/2,h/2-jh/2,jw,jh)}
+ const i=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg ${XN} width="${w}" height="${h}" viewBox="${x} ${y} ${w/(U*s)} ${h/(U*s)}">${svg(c)}</svg>`));g.drawImage(i,0,0,w,h);return o}
+const CARDS=[{src:'back',name:'00-back'},...DATA.cards],NICE=n=>{const t=n.replace(/^\d+-/,'').replace('joker-colour','red joker').replace('joker-black','black joker'),m=t.match(/^(\w+)-(\w+)$/);const r=m?`${m[2]} of ${m[1]}`:t;return r[0].toUpperCase()+r.slice(1)};
+const figs=CARDS.map((c,i)=>{const f=document.createElement('figure');f.tabIndex=0;f.setAttribute('role','button');f.innerHTML=`<canvas width="300" height="420"></canvas><figcaption>${NICE(c.name)}</figcaption>`;f.onclick=()=>show(i);f.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();show(i)}};$('#grid').append(f);return f.firstChild});
+let run=0,timer;async function draw(){const me=++run;try{localStorage.setItem('deck',JSON.stringify(T))}catch(e){}for(let i=0;i<CARDS.length;i++){const c=await render(CARDS[i],'cut',.2);if(me!=run)return;const g=figs[i].getContext('2d');g.clearRect(0,0,300,420);g.drawImage(c,0,0,300,420)}document.body.dataset.ready=me}
+const later=()=>{clearTimeout(timer);timer=setTimeout(draw,120);panel()};
+let at=0;async function show(i){at=(i+CARDS.length)%CARDS.length;const c=await render(CARDS[at],'cut',.6),d=$('#big canvas');d.width=c.width;d.height=c.height;d.getContext('2d').drawImage(c,0,0);if(!$('#big').open)$('#big').showModal()}
+$('#prev').onclick=()=>show(at-1);$('#next').onclick=()=>show(at+1);$('#shut').onclick=()=>$('#big').close();
+// ---------- controls ----------
+const el=(h,p)=>{const t=document.createElement('template');t.innerHTML=h;p.append(t.content);return p.lastElementChild};
+for(const n in LOOKS)el(`<button>${n.replace('&','&amp;')}</button>`,$('#looks')).onclick=()=>{T={...base,...LOOKS[n]};later()};
+for(const[n,c]of BACKS){const b=el(`<button data-c="${c}">${n}</button>`,$('#backs'));b.onclick=()=>{T.back=c;later()}}
+const inp={};const colour=(k,l,p)=>{const i=el(`<label class="row"><span>${l}</span><input type="color"></label>`,p).lastElementChild;i.oninput=()=>{T[k]=i.value.toUpperCase();later()};inp[k]=i};
+colour('back','Diamond colour',$('#backopts'));for(const[k,l]of[['fade','Softer fade'],['gap','Smaller diamonds']]){const i=el(`<label class="row"><span>${l}</span><input type="range" min="0" max="1" step=".05"></label>`,$('#backopts')).lastElementChild;i.oninput=()=>{T[k]=+i.value;later()};inp[k]=i}
+{const i=el('<label class="row"><span>Spade label at both ends</span><input type="checkbox"></label>',$('#backopts')).lastElementChild;i.onchange=()=>{T.label=i.checked;later()};inp.label=i}
+for(const[t,f]of FIELDS){el(`<h2>${t}</h2>`,$('#colours'));for(const[k,l]of f)colour(k,l,$('#colours'))}
+function panel(){for(const k in inp)k=='label'?inp[k].checked=T[k]:inp[k].value=k=='fade'||k=='gap'?T[k]:T[k].toLowerCase();for(const b of $('#backs').children)b.setAttribute('aria-pressed',b.dataset.c==T.back)}
+// ---------- files ----------
+const give=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)},png=c=>new Promise(r=>c.toBlob(r,'image/png'));
+const CT=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?3988292384^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=CT[(c^x)&255]^c>>>8;return~c>>>0};
+function zip(files){const P=[],C=[];let o=0;for(const[n,b]of files){const N=new TextEncoder().encode(n),h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46)),c=crc(b);h.setUint32(0,0x04034b50,1);d.setUint32(0,0x02014b50,1);d.setUint16(4,20,1);for(const[v,q]of[[h,4],[d,6]]){v.setUint16(q,20,1);v.setUint16(q+8,33,1);v.setUint32(q+10,c,1);v.setUint32(q+14,b.length,1);v.setUint32(q+18,b.length,1);v.setUint16(q+22,N.length,1)}h.setUint16(10,0,1);h.setUint16(12,33,1);d.setUint16(12,0,1);d.setUint16(14,33,1);d.setUint32(42,o,1);P.push(h,N,b);C.push(d,N);o+=30+N.length+b.length}const s=C.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,1);e.setUint16(8,files.length,1);e.setUint16(10,files.length,1);e.setUint32(12,s,1);e.setUint32(16,o,1);return new Blob([...P,...C,e],{type:'application/zip'})}
+$('#one').onclick=async()=>give(await png(await render(CARDS[at],$('#size').value)),CARDS[at].name+'.png');
+$('#all').onclick=async()=>{const b=$('#all'),F=[];b.disabled=true;try{for(let i=0;i<CARDS.length;i++){$('#say').textContent=`Making card ${i+1} of ${CARDS.length}…`;F.push([CARDS[i].name+'.png',new Uint8Array(await(await png(await render(CARDS[i],$('#size').value))).arrayBuffer())])}give(zip(F),'my-deck.zip');$('#say').textContent='Done. The zip is in your downloads.'}catch(e){$('#say').textContent='That did not work. Close other tabs and try again.'}b.disabled=false};
+$('#save').onclick=()=>give(new Blob([JSON.stringify(T,null,1)],{type:'application/json'}),'my-deck-colours.json');$('#load').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),n={...base};for(const k in base)if(typeof j[k]==typeof base[k]&&(typeof j[k]!='string'||/^#[0-9a-f]{6}$/i.test(j[k])))n[k]=j[k];T=n;later()}catch(x){$('#say').textContent='That file does not contain saved colours.'}e.target.value=''};
+panel();draw();
+</script></body></html>
