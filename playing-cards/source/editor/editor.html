@@ -26,11 +26,12 @@ dialog{border:0;border-radius:16px;padding:22px;background:var(--panel);color:va
 <script>const DATA=/*DATA*/null;</script>
 <script>
 'use strict';
-const FIELDS=[['Card',[['paper','Background'],['skin','Faces and light parts'],['dark','Outlines']]],['Hearts and diamonds',[['red','Symbols and numbers'],['r1','Clothes, main'],['r2','Clothes, light'],['r3','Clothes, dark']]],['Spades and clubs',[['black','Symbols and numbers'],['b1','Clothes, main'],['b2','Clothes, light'],['b3','Clothes, dark']]]];
-const base={paper:'#F5EAD3',skin:'#FEF9EC',dark:'#1C120D',red:'#7F1B2B',r1:'#7F1B2B',r2:'#DBB37A',r3:'#3E0F18',black:'#1C120D',b1:'#8F6338',b2:'#DFC493',b3:'#402A1B',back:'#5A1220',fade:0,gap:0,label:false};
-const LOOKS={'Burgundy':{},'Bright red':{red:'#C22B20',r1:'#C22B20',r2:'#DDB06C',r3:'#5E1F17',back:'#15110E'},'Caramel':{red:'#9A6431',r1:'#9F6833',r2:'#DFBE89',r3:'#5C3A21',b1:'#84745F',b2:'#D3C4A8',b3:'#40342A',back:'#3A2415'},'Olive':{dark:'#26261A',red:'#B8663A',r1:'#BC6B3D',r2:'#E5C892',r3:'#5F6843',black:'#26261A',b1:'#737B51',b2:'#D8CBA2',b3:'#3C402A',back:'#3C402A'},'Ink blue':{dark:'#17212B',red:'#B1782C',r1:'#BC8536',r2:'#E9D19F',r3:'#30475B',black:'#17212B',b1:'#64818F',b2:'#DDCEAB',b3:'#273A4C',back:'#22364A'}};
-const BACKS=[['Burgundy diamonds','#5A1220'],['Black diamonds','#15110E'],['Brown diamonds','#3A2415']];
-let T={...base};try{Object.assign(T,JSON.parse(localStorage.getItem('deck-2')||'{}'))}catch(e){}
+const FIELDS=[['Card',[['paper','Background'],['skin','Faces and light parts'],['dark','Outlines']]],['Hearts and diamonds',[['red','Symbols and numbers'],['r1','Clothes, main'],['r2','Clothes, light'],['r3','Clothes, dark'],['panR','Behind the figure'],['inR','Symbol next to the figure']]],['Spades and clubs',[['black','Symbols and numbers'],['b1','Clothes, main'],['b2','Clothes, light'],['b3','Clothes, dark'],['panB','Behind the figure'],['inB','Symbol next to the figure']]]];
+const base={paper:'#F5EAD3',skin:'#FEF9EC',dark:'#1C120D',red:'#7F1B2B',r1:'#7F1B2B',r2:'#DBB37A',r3:'#3E0F18',black:'#1C120D',b1:'#8F6338',b2:'#DFC493',b3:'#402A1B',panR:'#F5EAD3',inR:'#7F1B2B',panB:'#F5EAD3',inB:'#1C120D',back:'#5A1220',fade:0,gap:0,label:false};
+const LOOKS={'Burgundy & teal':{r1:'#A32A3B',r2:'#E3B766',r3:'#2A0A10',panR:'#5F1422',inR:'#F5EAD3',black:'#113539',b1:'#2C7F80',b2:'#E3B766',b3:'#0A2629',panB:'#103F43',inB:'#F5EAD3'},'Burgundy & black':{r1:'#A32A3B',r2:'#E3B766',r3:'#2A0A10',panR:'#5F1422',inR:'#F5EAD3',b1:'#B98A45',b2:'#E9D3A6',b3:'#3A2A1F',panB:'#211916',inB:'#F5EAD3'},'Teal clothes':{black:'#113539',b1:'#17595C',b2:'#DBB37A',b3:'#0D2F33',inB:'#113539'},'Gold':{r2:'#E2A63B',b1:'#2B2320',b2:'#E2A63B',b3:'#6B4A22',panR:'#E9CF9F',panB:'#E9CF9F'},'Plain burgundy':{},'Bright red':{red:'#C22B20',r1:'#C22B20',r2:'#DDB06C',r3:'#5E1F17',back:'#15110E'},'Caramel':{red:'#9A6431',r1:'#9F6833',r2:'#DFBE89',r3:'#5C3A21',b1:'#84745F',b2:'#D3C4A8',b3:'#40342A',back:'#3A2415'},'Olive':{dark:'#26261A',red:'#B8663A',r1:'#BC6B3D',r2:'#E5C892',r3:'#5F6843',black:'#26261A',b1:'#737B51',b2:'#D8CBA2',b3:'#3C402A',back:'#3C402A'},'Ink blue':{dark:'#17212B',red:'#B1782C',r1:'#BC8536',r2:'#E9D19F',r3:'#30475B',black:'#17212B',b1:'#64818F',b2:'#DDCEAB',b3:'#273A4C',back:'#22364A'}};
+const BACKS=[['Burgundy diamonds','#5A1220'],['Teal diamonds','#103F43'],['Black diamonds','#15110E'],['Brown diamonds','#3A2415']];
+const LINK=[['panR','paper'],['panB','paper'],['inR','red'],['inB','black']],fill=o=>{const n={...base,...o};for(const[a,b]of LINK)if(!(a in o))n[a]=n[b];return n},look=n=>fill(LOOKS[n]);
+let T=look('Burgundy & teal');try{const o=JSON.parse(localStorage.getItem('deck-3'));if(o)T=fill(o)}catch(e){}
 const W=69.85,H=95.25,B=3.175,U=.95*63.5/225,DPMM=600/25.4,$=s=>document.querySelector(s);
 const XN='xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"',rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const isBlack=s=>/^\w+[sc]$|black$/.test(s);
@@ -39,9 +40,10 @@ function svg(c){const s=c.src,bl=isBlack(s),pip=bl?T.black:T.red,k=bl?'b':'r';le
  if(s.startsWith('joker'))x=DATA.jester?`<g fill="${pip}">${DATA.word}<use xlink:href="#word" transform="rotate(180 112.5 157)"/></g>`:paint(DATA.art[s],{'#d40000':T[k+'1'],'#e2cf00':T[k+'2'],'#131f67':T[k+'3'],'#000000':T.dark,'#fefefe':T.skin},T.dark);
  else{const f=DATA.figures[s],a=DATA.art[s];
   if(!f)x=paint(a,{'#d40000':pip,'#e2cf00':pip,'#131f67':pip,'#000000':pip,'#fefefe':T.paper},pip);
-  else{const box=`x="${112.5-f.hw+1}" y="${157-f.hh+1}" width="${2*f.hw-2}" height="${2*f.hh-2}"`,defs=a.s.match(/<defs>[\s\S]*?<\/defs>/)[0],pips=a.s.match(/<use [^>]*\/>/g).join('');
-   x=`${defs}<rect ${box} fill="${T.skin}"/><path d="${f.bg}" fill="${T.paper}"/>${paint({root:a.root,s:a.s.replace(defs,'').replace(/<use [^>]*\/>/g,'')},{'#d40000':T[k+'1'],'#e2cf00':T[k+'2'],'#131f67':T[k+'3'],'#000000':T.dark,'#fefefe':T.skin},T.dark)}<g fill="${pip}">${pips}</g>`}}
+  else{const box=`x="${112.5-f.hw+1}" y="${157-f.hh+1}" width="${2*f.hw-2}" height="${2*f.hh-2}"`,defs=a.s.match(/<defs>[\s\S]*?<\/defs>/)[0],pips=a.s.match(/<use [^>]*\/>/g);
+   x=`${defs}<rect ${box} fill="${T.skin}"/><path d="${f.bg}" fill="${bl?T.panB:T.panR}"/>${paint({root:a.root,s:a.s.replace(defs,'').replace(/<use [^>]*\/>/g,'')},{'#d40000':T[k+'1'],'#e2cf00':T[k+'2'],'#131f67':T[k+'3'],'#000000':T.dark,'#fefefe':T.skin},T.dark)}<g fill="${pip}">${pips.filter(u=>!big(u)).join('')}</g><g fill="${bl?T.inB:T.inR}">${pips.filter(big).join('')}</g>`}}
  return x}
+const big=u=>/#suit/.test(u)&&Math.abs(+u.match(/matrix\(([-.\d]+)/)[1])>.6; // the two large symbols beside the figure
 const paint=(a,m,d)=>`<g fill="${m[a.root.toLowerCase()]||d}">${a.s.replace(/#[0-9a-f]{6}\b/gi,h=>m[h.toLowerCase()]||h)}</g>`;
 // ---------- jester: stored as grey tone, colour mask, outside mask ----------
 let JM=null;async function jester(k){if(!DATA.jester)return null;if(!JM){const i=await img(DATA.jester),c=cv(i.width,i.height),g=c.getContext('2d',{willReadFrequently:true});g.drawImage(i,0,0);JM=g.getImageData(0,0,i.width,i.height)}
@@ -65,15 +67,15 @@ async function render(c,size,scale=1){const[fw,fh]=size=='cut'?[1500,2100]:SIZE[
  const i=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg ${XN} width="${w}" height="${h}" viewBox="${x} ${y} ${w/(U*s)} ${h/(U*s)}">${svg(c)}</svg>`));g.drawImage(i,0,0,w,h);return o}
 const CARDS=[{src:'back',name:'00-back'},...DATA.cards],NICE=n=>{const t=n.replace(/^\d+-/,'').replace('joker-colour','red joker').replace('joker-black','black joker'),m=t.match(/^(\w+)-(\w+)$/);const r=m?`${m[2]} of ${m[1]}`:t;return r[0].toUpperCase()+r.slice(1)};
 const figs=CARDS.map((c,i)=>{const f=document.createElement('figure');f.tabIndex=0;f.setAttribute('role','button');f.innerHTML=`<canvas width="300" height="420"></canvas><figcaption>${NICE(c.name)}</figcaption>`;f.onclick=()=>show(i);f.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();show(i)}};$('#grid').append(f);return f.firstChild});
-let run=0,timer;async function draw(){const me=++run;try{localStorage.setItem('deck-2',JSON.stringify(T))}catch(e){}for(let i=0;i<CARDS.length;i++){const c=await render(CARDS[i],'cut',.2);if(me!=run)return;const g=figs[i].getContext('2d');g.clearRect(0,0,300,420);g.drawImage(c,0,0,300,420)}document.body.dataset.ready=me}
-const later=()=>{clearTimeout(timer);timer=setTimeout(draw,120);panel()};
+let run=0,timer;async function draw(){const me=++run;for(let i=0;i<CARDS.length;i++){const c=await render(CARDS[i],'cut',.2);if(me!=run)return;const g=figs[i].getContext('2d');g.clearRect(0,0,300,420);g.drawImage(c,0,0,300,420)}document.body.dataset.ready=me}
+const later=()=>{try{localStorage.setItem('deck-3',JSON.stringify(T))}catch(e){}clearTimeout(timer);timer=setTimeout(draw,120);panel()};
 let at=0;async function show(i){at=(i+CARDS.length)%CARDS.length;const c=await render(CARDS[at],'cut',.6),d=$('#big canvas');d.width=c.width;d.height=c.height;d.getContext('2d').drawImage(c,0,0);if(!$('#big').open)$('#big').showModal()}
 $('#prev').onclick=()=>show(at-1);$('#next').onclick=()=>show(at+1);$('#shut').onclick=()=>$('#big').close();
 // ---------- controls ----------
 const el=(h,p)=>{const t=document.createElement('template');t.innerHTML=h;p.append(t.content);return p.lastElementChild};
-for(const n in LOOKS)el(`<button>${n.replace('&','&amp;')}</button>`,$('#looks')).onclick=()=>{T={...base,...LOOKS[n]};later()};
+for(const n in LOOKS)el(`<button>${n.replace('&','&amp;')}</button>`,$('#looks')).onclick=()=>{T=look(n);later()};
 for(const[n,c]of BACKS){const b=el(`<button data-c="${c}">${n}</button>`,$('#backs'));b.onclick=()=>{T.back=c;later()}}
-const inp={};const colour=(k,l,p)=>{const i=el(`<label class="row"><span>${l}</span><input type="color"></label>`,p).lastElementChild;i.oninput=()=>{T[k]=i.value.toUpperCase();later()};inp[k]=i};
+const inp={};const colour=(k,l,p)=>{const i=el(`<label class="row"><span>${l}</span><input type="color"></label>`,p).lastElementChild;i.oninput=()=>{const v=i.value.toUpperCase();for(const[a,b]of LINK)if(b==k&&T[a]==T[k])T[a]=v;T[k]=v;later()};inp[k]=i};
 colour('back','Diamond colour',$('#backopts'));for(const[k,l]of[['fade','Softer fade'],['gap','Smaller diamonds']]){const i=el(`<label class="row"><span>${l}</span><input type="range" min="0" max="1" step=".05"></label>`,$('#backopts')).lastElementChild;i.oninput=()=>{T[k]=+i.value;later()};inp[k]=i}
 {const i=el('<label class="row"><span>Spade label at both ends</span><input type="checkbox"></label>',$('#backopts')).lastElementChild;i.onchange=()=>{T.label=i.checked;later()};inp.label=i}
 for(const[t,f]of FIELDS){el(`<h2>${t}</h2>`,$('#colours'));for(const[k,l]of f)colour(k,l,$('#colours'))}
@@ -85,6 +87,6 @@ function zip(files){const P=[],C=[];let o=0;for(const[n,b]of files){const N=new 
 $('#one').onclick=async()=>give(await png(await render(CARDS[at],$('#size').value)),CARDS[at].name+'.png');
 $('#all').onclick=async()=>{const b=$('#all'),F=[];b.disabled=true;try{for(let i=0;i<CARDS.length;i++){$('#say').textContent=`Making card ${i+1} of ${CARDS.length}…`;F.push([CARDS[i].name+'.png',new Uint8Array(await(await png(await render(CARDS[i],$('#size').value))).arrayBuffer())])}give(zip(F),'my-deck.zip');$('#say').textContent='Done. The zip is in your downloads.'}catch(e){$('#say').textContent='That did not work. Close other tabs and try again.'}b.disabled=false};
 $('#save').onclick=()=>give(new Blob([JSON.stringify(T,null,1)],{type:'application/json'}),'my-deck-colours.json');$('#load').onclick=()=>$('#file').click();
-$('#file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),n={...base};for(const k in base)if(typeof j[k]==typeof base[k]&&(typeof j[k]!='string'||/^#[0-9a-f]{6}$/i.test(j[k])))n[k]=j[k];T=n;later()}catch(x){$('#say').textContent='That file does not contain saved colours.'}e.target.value=''};
+$('#file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text()),n={};for(const k in base)if(typeof j[k]==typeof base[k]&&(typeof j[k]!='string'||/^#[0-9a-f]{6}$/i.test(j[k])))n[k]=j[k];T=fill(n);later()}catch(x){$('#say').textContent='That file does not contain saved colours.'}e.target.value=''};
 panel();draw();
 </script></body></html>
