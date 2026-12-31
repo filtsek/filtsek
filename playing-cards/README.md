@@ -7,6 +7,15 @@ The third theme, `noir`, is a dark deck: black cards, cream hearts and diamonds,
 red jacks, queens and kings, four lily aces and a matching lily back (`output/noir/noir-back.pdf`).
 Preview: `noir-preview.png`. The scripts that drew the lily art are in `source/noir/`.
 
+## Night & Day deck
+
+White cards with navy spades and clubs (the Night Court) and beige hearts and diamonds (the Day Court), after the sun and
+moon on Prague's astronomical clock. Previews: `nightday-royals.png`, `nightday-aces.png`, `nightday-jokers.png`.
+Build it with `node build-nightday.js` (needs python3 with shapely, numpy, fonttools and brotli); the 600 dpi images land in
+`output/nightday/png/` (not stored in git), sized to the MakePlayingCards poker template. No back yet.
+All drawings are original and made by the scripts in `source/nightday/`; colours are at the top of `eng.py`.
+The letters and numbers use the Smythe font (SIL Open Font License, see `source/nightday/smythe-LICENSE.txt`).
+
 ## Sol deck
 
 White cards with watercolour gold hearts and diamonds and ink black spades and clubs, sun aces, pilgrim jokers and an
