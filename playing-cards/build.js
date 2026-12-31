@@ -6,11 +6,12 @@ const fs = require('fs'), path = require('path');
 // ---------- CHANGE COLOURS HERE ----------
 // main  = hearts, diamonds, strongest colour in the clothes
 // light = second colour in the clothes
+// greyMain / greyLight = the same two, but for spades, clubs and the black joker
 // dark  = outlines, spades, clubs
 // paper = card background
 const THEMES = {
-  pink:  { main: '#E8418F', light: '#F9BBD6', dark: '#1A1416', paper: '#FFFFFF' },
-  beige: { main: '#8F6D36', light: '#D2BC93', dark: '#1A1410', paper: '#FFFBEE' },
+  pink:  { main: '#E8418F', light: '#F9BBD6', greyMain: '#5A5A5A', greyLight: '#CFCFCF', dark: '#1A1416', paper: '#FFFFFF' },
+  beige: { main: '#8F6D36', light: '#D2BC93', greyMain: '#5A5753', greyLight: '#CFCBC1', dark: '#1A1410', paper: '#FFFBEE' },
 };
 // ---------- PRINT SIZE (mm) ----------
 const CARD_W = 63.5, CARD_H = 88.9; // poker size, same as Bicycle
@@ -37,7 +38,8 @@ function card(src, t) {
   // Source art fixes: make symbol positions mirror exactly (card centre is 112.5, 157)
   s = s.replace('(1,0,0,1,84,120.5)', '(1,0,0,1,84,128)').replaceAll(',128.5)', ',128)')
     .replaceAll(',221)', ',219)').replaceAll('141,248.5)', '141,249.5)').replaceAll('140,236)', '141,231.5)').replaceAll('(-0.4,0,0,-0.4,218,263)', '(-0.4,0,0,-0.4,219,263)');
-  const map = { '#d40000': t.main, '#e2cf00': t.light, '#131f67': t.dark, '#000000': t.dark, '#fefefe': t.paper };
+  const black = /^\w+[sc]$|^joker-black$/.test(src);
+  const map = { '#d40000': black ? t.greyMain : t.main, '#e2cf00': black ? t.greyLight : t.light, '#131f67': t.dark, '#000000': t.dark, '#fefefe': t.paper };
   const body = `<rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="#fefefe"/>` +
     `<g transform="translate(${W / 2} ${H / 2}) scale(${SHRINK}) translate(-112.5 -157)" fill="${rootFill}">${s}</g>`;
   return `${credit}\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +

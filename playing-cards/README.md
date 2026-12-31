@@ -1,7 +1,7 @@
 # Playing cards in one theme colour
 
-A full 54-card deck (52 + 2 jokers) where hearts, diamonds and the clothes on the
-face cards use the theme colour. Two themes so far: `pink` and `beige`. No back design yet.
+A full 54-card deck (52 + 2 jokers) where hearts and diamonds, including their
+face cards, use the theme colour. Spades and clubs are black and grey. Two themes so far: `pink` and `beige`. No back design yet.
 
 - `output/<theme>/<theme>-overview.png` – all cards at a glance
 - `output/<theme>/<theme>-deck.pdf` – print file, one card per page
