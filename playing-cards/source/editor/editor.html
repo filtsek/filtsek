@@ -27,10 +27,10 @@ dialog{border:0;border-radius:16px;padding:22px;background:var(--panel);color:va
 <script>
 'use strict';
 const FIELDS=[['Card',[['paper','Background'],['skin','Faces and light parts'],['dark','Outlines']]],['Hearts and diamonds',[['red','Symbols and numbers'],['r1','Clothes, main'],['r2','Clothes, light'],['r3','Clothes, dark']]],['Spades and clubs',[['black','Symbols and numbers'],['b1','Clothes, main'],['b2','Clothes, light'],['b3','Clothes, dark']]]];
-const base={paper:'#F5EAD3',skin:'#FEF9EC',dark:'#1C120D',red:'#C22B20',r1:'#C22B20',r2:'#DDB06C',r3:'#5E1F17',black:'#1C120D',b1:'#8F6338',b2:'#DFC493',b3:'#402A1B',back:'#15110E',fade:0,gap:0,label:false};
-const LOOKS={'Red & beige':{},'Caramel':{red:'#9A6431',r1:'#9F6833',r2:'#DFBE89',r3:'#5C3A21',b1:'#84745F',b2:'#D3C4A8',b3:'#40342A',back:'#3A2415'},'Olive':{dark:'#26261A',red:'#B8663A',r1:'#BC6B3D',r2:'#E5C892',r3:'#5F6843',black:'#26261A',b1:'#737B51',b2:'#D8CBA2',b3:'#3C402A',back:'#3C402A'},'Ink blue':{dark:'#17212B',red:'#B1782C',r1:'#BC8536',r2:'#E9D19F',r3:'#30475B',black:'#17212B',b1:'#64818F',b2:'#DDCEAB',b3:'#273A4C',back:'#22364A'}};
-const BACKS=[['Black diamonds','#15110E'],['Brown diamonds','#3A2415']];
-let T={...base};try{Object.assign(T,JSON.parse(localStorage.getItem('deck')||'{}'))}catch(e){}
+const base={paper:'#F5EAD3',skin:'#FEF9EC',dark:'#1C120D',red:'#7F1B2B',r1:'#7F1B2B',r2:'#DBB37A',r3:'#3E0F18',black:'#1C120D',b1:'#8F6338',b2:'#DFC493',b3:'#402A1B',back:'#5A1220',fade:0,gap:0,label:false};
+const LOOKS={'Burgundy':{},'Bright red':{red:'#C22B20',r1:'#C22B20',r2:'#DDB06C',r3:'#5E1F17',back:'#15110E'},'Caramel':{red:'#9A6431',r1:'#9F6833',r2:'#DFBE89',r3:'#5C3A21',b1:'#84745F',b2:'#D3C4A8',b3:'#40342A',back:'#3A2415'},'Olive':{dark:'#26261A',red:'#B8663A',r1:'#BC6B3D',r2:'#E5C892',r3:'#5F6843',black:'#26261A',b1:'#737B51',b2:'#D8CBA2',b3:'#3C402A',back:'#3C402A'},'Ink blue':{dark:'#17212B',red:'#B1782C',r1:'#BC8536',r2:'#E9D19F',r3:'#30475B',black:'#17212B',b1:'#64818F',b2:'#DDCEAB',b3:'#273A4C',back:'#22364A'}};
+const BACKS=[['Burgundy diamonds','#5A1220'],['Black diamonds','#15110E'],['Brown diamonds','#3A2415']];
+let T={...base};try{Object.assign(T,JSON.parse(localStorage.getItem('deck-2')||'{}'))}catch(e){}
 const W=69.85,H=95.25,B=3.175,U=.95*63.5/225,DPMM=600/25.4,$=s=>document.querySelector(s);
 const XN='xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"',rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const isBlack=s=>/^\w+[sc]$|black$/.test(s);
@@ -65,7 +65,7 @@ async function render(c,size,scale=1){const[fw,fh]=size=='cut'?[1500,2100]:SIZE[
  const i=await img('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg ${XN} width="${w}" height="${h}" viewBox="${x} ${y} ${w/(U*s)} ${h/(U*s)}">${svg(c)}</svg>`));g.drawImage(i,0,0,w,h);return o}
 const CARDS=[{src:'back',name:'00-back'},...DATA.cards],NICE=n=>{const t=n.replace(/^\d+-/,'').replace('joker-colour','red joker').replace('joker-black','black joker'),m=t.match(/^(\w+)-(\w+)$/);const r=m?`${m[2]} of ${m[1]}`:t;return r[0].toUpperCase()+r.slice(1)};
 const figs=CARDS.map((c,i)=>{const f=document.createElement('figure');f.tabIndex=0;f.setAttribute('role','button');f.innerHTML=`<canvas width="300" height="420"></canvas><figcaption>${NICE(c.name)}</figcaption>`;f.onclick=()=>show(i);f.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();show(i)}};$('#grid').append(f);return f.firstChild});
-let run=0,timer;async function draw(){const me=++run;try{localStorage.setItem('deck',JSON.stringify(T))}catch(e){}for(let i=0;i<CARDS.length;i++){const c=await render(CARDS[i],'cut',.2);if(me!=run)return;const g=figs[i].getContext('2d');g.clearRect(0,0,300,420);g.drawImage(c,0,0,300,420)}document.body.dataset.ready=me}
+let run=0,timer;async function draw(){const me=++run;try{localStorage.setItem('deck-2',JSON.stringify(T))}catch(e){}for(let i=0;i<CARDS.length;i++){const c=await render(CARDS[i],'cut',.2);if(me!=run)return;const g=figs[i].getContext('2d');g.clearRect(0,0,300,420);g.drawImage(c,0,0,300,420)}document.body.dataset.ready=me}
 const later=()=>{clearTimeout(timer);timer=setTimeout(draw,120);panel()};
 let at=0;async function show(i){at=(i+CARDS.length)%CARDS.length;const c=await render(CARDS[at],'cut',.6),d=$('#big canvas');d.width=c.width;d.height=c.height;d.getContext('2d').drawImage(c,0,0);if(!$('#big').open)$('#big').showModal()}
 $('#prev').onclick=()=>show(at-1);$('#next').onclick=()=>show(at+1);$('#shut').onclick=()=>$('#big').close();
