@@ -40,6 +40,12 @@ function card(src, t) {
   if (t.darkDeck) return darkCard(src, t);
   const { credit, rootFill, s } = art(src);
   const black = /^\w+[sc]$|^joker-black$/.test(src);
+  if (src.startsWith('joker') && t.jester) { // jester picture in the middle, the deck's own JOKER lettering in two corners
+    const word = s.match(/<g id="word"[\s\S]*?<\/g>/)[0].replace(/fill="[^"]*"/, `fill="${black ? t.dark : t.main}"`);
+    const [pic, pw, ph] = t.jester[black ? 'black' : 'colour'], h = 252, w = h * pw / ph;
+    return wrap('<!-- Jester picture supplied by the deck owner, for personal use. -->', `<g ${PLACE}><image href="${pic}" x="${112.5 - w / 2}" y="${157 - h / 2}" width="${w}" height="${h}"/>` +
+      `${word}<use xlink:href="#word" transform="rotate(180 112.5 157)"/></g>`, t.paper);
+  }
   const map = { '#d40000': black ? t.greyMain : t.main, '#e2cf00': black ? t.greyLight : t.light, '#131f67': t.dark, '#000000': t.dark, '#fefefe': t.paper };
   return wrap(credit, `<g ${PLACE} fill="${rootFill}">${s}</g>`, '#fefefe').replace(/#[0-9a-f]{6}\b/gi, c => map[c.toLowerCase()] || c);
 }
@@ -93,6 +99,14 @@ function wrap(credit, inner, paper) {
     `width="${CARD_W + 2 * BLEED}mm" height="${CARD_H + 2 * BLEED}mm" viewBox="0 0 ${W} ${H}">` +
     `<rect x="${-W}" y="${-H}" width="${3 * W}" height="${3 * H}" fill="${paper}"/>${inner}</svg>\n`;
 }
+// The jester picture is somebody else's drawing, so it is never stored in git. If the coloured versions are here
+// (made by source/jester/prepare.py), pink and beige use them and are written to output/private/ instead of output/.
+for (const [name, t] of Object.entries(THEMES)) {
+  const f = k => path.join(__dirname, `source/jester/jester-${name}-${k}.png`);
+  if (fs.existsSync(f('colour')) && fs.existsSync(f('black'))) t.jester = Object.fromEntries(['colour', 'black'].map(k => {
+    const b = fs.readFileSync(f(k)); return [k, ['data:image/png;base64,' + b.toString('base64'), b.readUInt32BE(16), b.readUInt32BE(20)]];
+  }));
+}
 const uri = s => 'data:image/svg+xml;base64,' + Buffer.from(s).toString('base64');
 
 module.exports = { card, back, art, FIGURES, CARDS, THEMES };
@@ -102,7 +116,7 @@ if (require.main === module) (async () => {
   const pick = process.argv.slice(2);
   for (const [name, t] of Object.entries(THEMES)) {
     if (pick.length && !pick.includes(name)) continue;
-    const out = path.join(__dirname, 'output', name);
+    const out = path.join(__dirname, 'output', t.jester ? 'private' : '', name);
     fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(out + '/svg', { recursive: true }); fs.mkdirSync(out + '/png', { recursive: true });
     const svgs = CARDS.map(c => card(c.src, t));

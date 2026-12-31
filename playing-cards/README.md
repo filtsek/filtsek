@@ -49,3 +49,10 @@ In `noir` also: figures separated from their background, new aces. The lily art 
 In `sol`: courts, numbers and suit symbols come from the same LGPL deck; the aces, jokers and back are original drawings
 (the JOKER lettering is the same as in the other decks).
 Licence texts are in `source/`.
+
+## Jester jokers for pink and beige
+
+The owner's pink and beige decks can use a jester picture as the joker. That picture is somebody else's drawing, so it is not
+stored in this repository. To rebuild them: `python3 source/jester/prepare.py picture.png` (needs numpy, scipy, pillow), then
+`node build.js pink beige`. The result goes to `output/private/`, which git ignores. Without the picture the decks use
+their original jokers.

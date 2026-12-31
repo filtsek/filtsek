@@ -1,2 +1,4 @@
 output/*/png/
 *.zip
+output/private/
+source/jester/*.png
